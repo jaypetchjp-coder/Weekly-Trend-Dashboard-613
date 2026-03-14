@@ -1,0 +1,1080 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Social Media Trend Report — Mandala Analytics</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --food: #dc4e1a;  --sci: #1d4ed8;  --trv: #15803d;  --hor: #6d28d9;
+  --ink: #18181b;   --muted: #71717a; --dim: #e4e4e7;  --bg: #f5f4f0;
+}
+
+html, body {
+  width: 100%; height: 100%;
+  overflow: hidden;
+  background: #111;
+  display: flex; align-items: center; justify-content: center;
+  font-family: 'Sarabun', sans-serif;
+}
+
+/* ── Stage: fixed 1280×720, scaled to fit window ── */
+#stage {
+  width: 1280px; height: 720px;
+  flex-shrink: 0;
+  position: relative;
+  overflow: hidden;
+  background: #f5f4f0;
+}
+
+/* ── Slides ── */
+.sl { position: absolute; inset: 0; display: none; overflow: hidden; }
+.sl.on { display: block; }
+
+/* ── Progress bar ── */
+#pbar {
+  position: fixed; top: 0; left: 0; height: 3px;
+  background: var(--ink); transition: width .3s; z-index: 100;
+}
+
+/* ── Nav ── */
+#nav {
+  position: fixed; bottom: 16px; left: 50%; transform: translateX(-50%);
+  display: flex; align-items: center; gap: 6px;
+  background: rgba(0,0,0,.8); backdrop-filter: blur(8px);
+  border-radius: 40px; padding: 6px 14px; z-index: 100;
+}
+#nav button {
+  background: none; border: none; color: rgba(255,255,255,.65);
+  font-size: 18px; cursor: pointer; padding: 2px 10px; border-radius: 20px;
+  line-height: 1; transition: .15s;
+}
+#nav button:hover { background: rgba(255,255,255,.15); color: #fff; }
+#ctr {
+  font-family: 'IBM Plex Mono', monospace; font-size: 11px;
+  color: rgba(255,255,255,.4); min-width: 52px; text-align: center;
+}
+
+/* ════════════════════════════
+   01. COVER
+════════════════════════════ */
+#s1 { background: var(--ink); color: #fff; }
+.cover-wrap {
+  display: grid; grid-template-columns: 1fr 320px;
+  height: 100%;
+}
+.cover-main {
+  padding: 72px 64px;
+  display: flex; flex-direction: column; justify-content: center;
+}
+.cover-eyebrow {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 11px; letter-spacing: 3px; color: rgba(255,255,255,.35);
+  text-transform: uppercase; margin-bottom: 28px;
+}
+.cover-h1 {
+  font-size: 60px; font-weight: 700; line-height: 1.1;
+  letter-spacing: -1px; margin-bottom: 20px;
+}
+.cover-h1 b { color: #f59e0b; }
+.cover-sub {
+  font-size: 18px; color: rgba(255,255,255,.5);
+  font-weight: 300; line-height: 1.7;
+}
+.cover-stats {
+  display: flex; gap: 40px; margin-top: 48px;
+  padding-top: 32px; border-top: 1px solid rgba(255,255,255,.1);
+}
+.cover-stat-val {
+  font-size: 32px; font-weight: 700; line-height: 1;
+  letter-spacing: -.5px;
+}
+.cover-stat-lbl {
+  font-size: 12px; color: rgba(255,255,255,.4);
+  margin-top: 5px; font-family: 'IBM Plex Mono', monospace;
+}
+.cover-side {
+  background: rgba(255,255,255,.04);
+  border-left: 1px solid rgba(255,255,255,.07);
+  padding: 48px 36px;
+  display: flex; flex-direction: column; justify-content: center; gap: 22px;
+}
+.cover-cat {
+  display: flex; align-items: center; gap: 12px;
+  font-size: 15px; color: rgba(255,255,255,.6);
+}
+.cdot { width: 9px; height: 9px; border-radius: 50%; flex-shrink: 0; }
+
+/* ════════════════════════════
+   SECTION BREAK
+════════════════════════════ */
+.sec-break {
+  background: #fff;
+  display: flex; flex-direction: column; justify-content: center;
+  padding: 80px 96px; height: 100%;
+  position: relative;
+}
+.sec-break::before {
+  content: ''; position: absolute;
+  left: 0; top: 0; bottom: 0; width: 6px;
+  background: var(--ac, var(--ink));
+}
+.sb-num {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 120px; font-weight: 700; line-height: 1;
+  color: var(--dim); letter-spacing: -4px; margin-bottom: -8px;
+}
+.sb-eye {
+  font-family: 'IBM Plex Mono', monospace; font-size: 11px;
+  letter-spacing: 3px; color: var(--muted); text-transform: uppercase;
+  margin-bottom: 14px;
+}
+.sb-title {
+  font-size: 52px; font-weight: 700; line-height: 1.1;
+  letter-spacing: -.5px; color: var(--ink);
+}
+.sb-title em { font-style: normal; color: var(--ac, var(--ink)); }
+.sb-sub {
+  font-size: 18px; color: var(--muted); margin-top: 20px;
+  font-weight: 300; line-height: 1.8; max-width: 600px;
+}
+.sb-sub b { color: var(--ink); font-weight: 600; }
+
+/* ════════════════════════════
+   CONTENT SLIDE BASE
+════════════════════════════ */
+.cs {
+  background: #fff;
+  display: flex; flex-direction: column;
+  height: 100%;
+}
+.cs-head {
+  padding: 22px 48px 18px;
+  border-bottom: 1px solid var(--dim);
+  display: flex; align-items: center; justify-content: space-between;
+  flex-shrink: 0; height: 72px;
+}
+.cs-title { font-size: 24px; font-weight: 700; color: var(--ink); }
+.cs-badge {
+  font-family: 'IBM Plex Mono', monospace; font-size: 10px;
+  letter-spacing: 1.5px; text-transform: uppercase;
+  border: 1.5px solid; border-radius: 20px; padding: 4px 14px;
+  display: flex; align-items: center; gap: 10px;
+}
+.cs-body {
+  flex: 1; padding: 20px 48px 24px;
+  min-height: 0; display: flex; gap: 20px;
+}
+
+/* ── Grid helpers ── */
+.g4 { display: grid; grid-template-columns: repeat(4,1fr); gap: 12px; }
+
+/* ── KPI box ── */
+.kbox {
+  background: var(--bg); border: 1px solid var(--dim);
+  border-radius: 10px; padding: 16px 18px;
+}
+.kbox-lbl { font-size: 12px; color: var(--muted); margin-bottom: 6px; }
+.kbox-val {
+  font-size: 28px; font-weight: 700; line-height: 1;
+  letter-spacing: -.5px;
+}
+.kbox-val sub { font-size: 14px; font-weight: 400; color: var(--muted); }
+.kbox-sub { font-size: 12px; color: var(--muted); margin-top: 5px; }
+
+/* ── Card ── */
+.card {
+  background: var(--bg); border: 1px solid var(--dim);
+  border-radius: 10px; padding: 16px 18px;
+  display: flex; flex-direction: column;
+}
+.card-t {
+  font-size: 13px; font-weight: 600; color: var(--ink);
+  margin-bottom: 10px; flex-shrink: 0; line-height: 1.3;
+}
+.card-t span { font-size: 11px; font-weight: 400; color: var(--muted); }
+
+/* ── Column ── */
+.col { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+
+/* ── Post list ── */
+.plist { display: flex; flex-direction: column; }
+.prow {
+  display: grid; grid-template-columns: 20px 1fr auto;
+  gap: 10px; padding: 9px 0;
+  border-bottom: 1px solid var(--dim); align-items: start;
+}
+.prow:last-child { border-bottom: none; padding-bottom: 0; }
+.pr { font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: var(--dim); padding-top: 1px; }
+.pname { font-size: 14px; font-weight: 600; color: var(--ink); }
+.pdesc { font-size: 12px; color: var(--muted); margin-top: 1px; line-height: 1.4; }
+.pplat {
+  display: inline-block; font-size: 10px; font-family: 'IBM Plex Mono', monospace;
+  color: var(--muted); border: 1px solid var(--dim);
+  border-radius: 20px; padding: 1px 7px; margin-top: 4px;
+}
+.peng { font-family: 'IBM Plex Mono', monospace; font-size: 14px; font-weight: 600; text-align: right; white-space: nowrap; }
+.prate { font-size: 11px; color: var(--muted); text-align: right; margin-top: 2px; }
+
+/* ── Insight list ── */
+.ilist { display: flex; flex-direction: column; }
+.irow {
+  display: flex; gap: 12px; padding: 10px 0;
+  border-bottom: 1px solid var(--dim);
+  font-size: 14px; line-height: 1.6; color: var(--muted);
+}
+.irow:last-child { border-bottom: none; padding-bottom: 0; }
+.irow strong { color: var(--ink); font-weight: 600; }
+.inum { font-family: 'IBM Plex Mono', monospace; font-size: 10px; color: var(--dim); flex-shrink: 0; padding-top: 3px; min-width: 18px; }
+
+/* ── Audience table ── */
+.atable { width: 100%; border-collapse: collapse; font-size: 13px; }
+.atable th {
+  text-align: left; padding: 8px 12px;
+  font-family: 'IBM Plex Mono', monospace; font-size: 9px;
+  letter-spacing: 1px; color: var(--muted);
+  border-bottom: 1px solid var(--dim); text-transform: uppercase;
+}
+.atable td {
+  padding: 10px 12px; border-bottom: 1px solid var(--dim);
+  vertical-align: top; line-height: 1.5;
+}
+.atable tr:last-child td { border-bottom: none; }
+.atable td:first-child { font-weight: 600; color: var(--ink); font-size: 13px; white-space: nowrap; }
+.atable td:last-child { color: var(--muted); }
+.abadge {
+  display: inline-block; font-size: 10px;
+  font-family: 'IBM Plex Mono', monospace;
+  padding: 1px 8px; border-radius: 20px; margin-top: 3px; font-weight: 500;
+}
+
+/* ── Pillars ── */
+.pillars { display: flex; gap: 10px; }
+.pil {
+  flex: 1; border-radius: 10px; background: var(--bg);
+  border: 1px solid var(--dim); border-top: 3px solid var(--ac, var(--dim));
+  padding: 14px 13px;
+}
+.pil-n { font-size: 13px; font-weight: 700; color: var(--ink); margin-bottom: 3px; }
+.pil-t {
+  font-size: 9px; font-family: 'IBM Plex Mono', monospace;
+  color: var(--ac, var(--muted)); letter-spacing: 1px; text-transform: uppercase;
+  margin-bottom: 8px; display: block;
+}
+.pil-d { font-size: 12px; color: var(--muted); line-height: 1.6; }
+
+/* ── Channels ── */
+.chlist { display: flex; flex-direction: column; gap: 7px; }
+.chrow {
+  display: grid; grid-template-columns: 80px 1fr 100px;
+  gap: 12px; align-items: start;
+  background: var(--bg); border: 1px solid var(--dim);
+  border-left: 3px solid var(--ac, var(--dim));
+  border-radius: 8px; padding: 10px 12px;
+}
+.chnm { font-size: 13px; font-weight: 700; color: var(--ink); }
+.chpr { font-size: 9px; font-family: 'IBM Plex Mono', monospace; color: var(--muted); margin-top: 2px; }
+.chtx { font-size: 12px; color: var(--muted); line-height: 1.55; }
+.chkl { font-size: 9px; font-family: 'IBM Plex Mono', monospace; color: var(--ink); font-weight: 600; display: block; margin-bottom: 2px; text-align: right; }
+.chkv { font-size: 11px; color: var(--muted); line-height: 1.6; text-align: right; }
+
+/* ── Brand list ── */
+.brlist { display: flex; flex-direction: column; gap: 7px; }
+.brrow {
+  display: flex; gap: 10px; align-items: flex-start;
+  border: 1px solid var(--dim); border-left: 3px solid var(--ac, var(--dim));
+  border-radius: 8px; padding: 9px 12px;
+}
+.bric { font-size: 15px; flex-shrink: 0; margin-top: 1px; }
+.brnm { font-size: 13px; font-weight: 600; color: var(--ink); }
+.brtx { font-size: 11.5px; color: var(--muted); margin-top: 2px; line-height: 1.5; }
+
+/* ── Campaigns ── */
+.calist { display: flex; flex-direction: column; gap: 8px; }
+.carow {
+  border: 1px solid var(--dim); border-left: 3px solid var(--ac, var(--dim));
+  border-radius: 8px; padding: 11px 14px;
+}
+.canm { font-size: 13px; font-weight: 700; color: var(--ink); margin-bottom: 3px; }
+.catx { font-size: 12px; color: var(--muted); line-height: 1.55; }
+
+/* ── KPI table ── */
+.ktable { width: 100%; border-collapse: collapse; }
+.ktable th {
+  text-align: left; padding: 7px 10px;
+  font-family: 'IBM Plex Mono', monospace; font-size: 9px;
+  letter-spacing: 1px; color: var(--muted);
+  border-bottom: 1px solid var(--dim); text-transform: uppercase;
+}
+.ktable td { padding: 9px 10px; border-bottom: 1px solid var(--dim); font-size: 13px; vertical-align: top; }
+.ktable tr:last-child td { border-bottom: none; }
+.kta { font-family: 'IBM Plex Mono', monospace; font-size: 12px; font-weight: 600; white-space: nowrap; padding-right: 10px; }
+.ktb { font-size: 12px; color: var(--muted); line-height: 1.5; }
+
+/* ── Tags ── */
+.tags { display: flex; flex-wrap: wrap; gap: 6px; }
+.tag {
+  padding: 4px 12px; background: #fff; border: 1px solid var(--dim);
+  border-radius: 20px; font-size: 12px; color: var(--ink);
+}
+.tag .tc { font-family: 'IBM Plex Mono', monospace; font-size: 9px; color: var(--muted); margin-left: 3px; }
+.tag-lg { font-size: 13px; font-weight: 600; }
+
+/* ── Section label ── */
+.slbl {
+  font-family: 'IBM Plex Mono', monospace; font-size: 9px;
+  letter-spacing: 2px; color: var(--muted); text-transform: uppercase;
+  margin-bottom: 6px; flex-shrink: 0;
+}
+
+/* ── Summary ── */
+#s17 { background: var(--ink); }
+.sum-wrap {
+  height: 100%; display: flex; flex-direction: column;
+  align-items: center; justify-content: center; text-align: center;
+  padding: 60px 80px; color: #fff; gap: 0;
+}
+.sum-h { font-size: 48px; font-weight: 700; line-height: 1.15; margin-bottom: 14px; letter-spacing: -.5px; }
+.sum-s { font-size: 16px; color: rgba(255,255,255,.45); font-weight: 300; line-height: 1.7; margin-bottom: 44px; max-width: 560px; }
+.sum-nums { display: flex; gap: 56px; }
+.snum-v { font-size: 42px; font-weight: 700; line-height: 1; letter-spacing: -.5px; }
+.snum-l { font-size: 10px; font-family: 'IBM Plex Mono', monospace; color: rgba(255,255,255,.35); letter-spacing: 1.5px; margin-top: 5px; }
+.sum-cards {
+  margin-top: 36px; display: flex; gap: 14px;
+}
+.sum-card {
+  background: rgba(255,255,255,.07); border: 1px solid rgba(255,255,255,.1);
+  border-radius: 10px; padding: 16px 20px; text-align: left; width: 220px;
+}
+.sum-card b { color: #fff; font-weight: 600; font-size: 13px; display: block; margin-bottom: 5px; }
+.sum-card p { color: rgba(255,255,255,.55); font-size: 12px; line-height: 1.6; }
+</style>
+</head>
+<body>
+
+<div id="pbar"></div>
+
+<div id="stage">
+
+<!-- ══ 01 COVER ══ -->
+<div class="sl on" id="s1">
+<div class="cover-wrap">
+  <div class="cover-main">
+    <div class="cover-eyebrow">Mandala Analytics · 6–13 มีนาคม 2569</div>
+    <div class="cover-h1">Social Media<br><b>Trend Report</b></div>
+    <div class="cover-sub">สรุปเทรนด์ประจำสัปดาห์<br>4 หมวดหมู่ · 600 โพสต์ · TikTok &amp; Facebook</div>
+    <div class="cover-stats">
+      <div><div class="cover-stat-val">600</div><div class="cover-stat-lbl">POSTS ANALYZED</div></div>
+      <div><div class="cover-stat-val">16.8M</div><div class="cover-stat-lbl">TOTAL ENGAGEMENT</div></div>
+      <div><div class="cover-stat-val" style="color:#f59e0b">1.37M</div><div class="cover-stat-lbl">BIGGEST VIRAL POST</div></div>
+    </div>
+  </div>
+  <div class="cover-side">
+    <div class="cover-cat"><span class="cdot" style="background:#dc4e1a"></span>🍜 อาหาร</div>
+    <div class="cover-cat"><span class="cdot" style="background:#1d4ed8"></span>🔬 วิทยาศาสตร์ &amp; เทคโนโลยี</div>
+    <div class="cover-cat"><span class="cdot" style="background:#15803d"></span>✈️ ท่องเที่ยว</div>
+    <div class="cover-cat"><span class="cdot" style="background:#6d28d9"></span>🔮 ดวง &amp; โหราศาสตร์</div>
+  </div>
+</div>
+</div>
+
+<!-- ══ 02 OVERVIEW KPI + CHARTS ══ -->
+<div class="sl" id="s2">
+<div class="cs">
+  <div class="cs-head">
+    <div class="cs-title">ภาพรวม 4 หมวดหมู่</div>
+    <div class="cs-badge" style="color:var(--muted);border-color:var(--dim)">Overview</div>
+  </div>
+  <div class="cs-body" style="flex-direction:column; gap:16px">
+    <div class="g4">
+      <div class="kbox"><div class="kbox-lbl">Total Posts</div><div class="kbox-val">600<sub> โพสต์</sub></div><div class="kbox-sub">4 หมวด × 150</div></div>
+      <div class="kbox"><div class="kbox-lbl">Total Engagement</div><div class="kbox-val">16.8<sub>M</sub></div><div class="kbox-sub">Likes + Comments + Shares</div></div>
+      <div class="kbox"><div class="kbox-lbl">Highest Avg Rate</div><div class="kbox-val" style="color:var(--hor)">10.54<sub>%</sub></div><div class="kbox-sub">🔮 ดวง &amp; โหราศาสตร์</div></div>
+      <div class="kbox"><div class="kbox-lbl">Biggest Viral Post</div><div class="kbox-val" style="color:var(--food)">1.37<sub>M</sub></div><div class="kbox-sub">MEGA TOWN × Grab</div></div>
+    </div>
+    <div style="display:flex; gap:16px; flex:1; min-height:0">
+      <div class="card" style="flex:1">
+        <div class="card-t">Avg Engagement Rate <span>เปรียบเทียบ 4 หมวด</span></div>
+        <canvas id="c-ov-rate" height="170"></canvas>
+      </div>
+      <div class="card" style="flex:1">
+        <div class="card-t">Total Engagement Volume <span>สัดส่วน</span></div>
+        <canvas id="c-ov-vol" height="170"></canvas>
+      </div>
+      <div class="card" style="flex:1">
+        <div class="card-t">Platform Split <span>ทุกหมวด</span></div>
+        <canvas id="c-ov-plat" height="170"></canvas>
+      </div>
+    </div>
+  </div>
+</div>
+</div>
+
+<!-- ══ 03 KEY TAKEAWAYS ══ -->
+<div class="sl" id="s3">
+<div class="cs">
+  <div class="cs-head">
+    <div class="cs-title">Key Takeaways สัปดาห์นี้</div>
+    <div class="cs-badge" style="color:var(--muted);border-color:var(--dim)">Overview</div>
+  </div>
+  <div class="cs-body">
+    <div class="col" style="flex:5">
+      <div class="card" style="flex:1">
+        <div class="card-t">Median vs Avg Rate <span>ช่องว่างสะท้อน Outlier Effect</span></div>
+        <canvas id="c-ov-med" height="200"></canvas>
+      </div>
+    </div>
+    <div class="col" style="flex:7">
+      <div class="card" style="flex:1">
+        <div class="card-t">ข้อค้นพบสำคัญ</div>
+        <div class="ilist">
+          <div class="irow"><span class="inum">01</span><span><strong>Horoscope Rate สูงสุด (10.54%)</strong> — Loyal Niche Audience ที่ interact ทุกโพสต์ Median ใกล้ Mean มากที่สุด ต่างจากหมวดอื่นที่ Rate ขึ้นลงตาม Content</span></div>
+          <div class="irow"><span class="inum">02</span><span><strong>Food ครอง Volume 9.08M</strong> — Brand Collab (MEGA TOWN × Grab) 1 โพสต์ทำได้ 1.37M พลัง Experiential Partnership</span></div>
+          <div class="irow"><span class="inum">03</span><span><strong>TikTok ชนะ 3 ใน 4 หมวด</strong> — Travel มีสัดส่วน TikTok สูงถึง 83.3% มีเพียง Sci&amp;Tech ที่ Facebook ครองใจกลุ่มผู้ใหญ่</span></div>
+          <div class="irow"><span class="inum">04</span><span><strong>Median ต่ำกว่า Mean ทุกหมวด</strong> — Top Creator ดึงค่าเฉลี่ยขึ้น Creator-led Strategy สร้าง Outsized Impact</span></div>
+          <div class="irow"><span class="inum">05</span><span><strong>Personal Storytelling ชนะทุกหมวด</strong> — bifern_bivoyage 55.84%, Polyplus 60.2%, bowkanyaratp 55.84% ล้วนเป็น Authentic Creator Content</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+</div>
+
+<!-- ══ 04 BREAK FOOD ══ -->
+<div class="sl" id="s4">
+<div class="sec-break" style="--ac:var(--food)">
+  <div class="sb-num">01</div>
+  <div class="sb-eye">Category Report</div>
+  <div class="sb-title">🍜 <em>อาหาร</em></div>
+  <div class="sb-sub">150 โพสต์ · TikTok 64.7% · Facebook 35.3%<br>Avg Rate <b style="color:var(--food)">9.32%</b> · Total <b>9.08M</b></div>
+</div>
+</div>
+
+<!-- ══ 05 FOOD CHARTS ══ -->
+<div class="sl" id="s5">
+<div class="cs">
+  <div class="cs-head">
+    <div class="cs-title">🍜 อาหาร — Engagement Analysis</div>
+    <div class="cs-badge" style="color:var(--food);border-color:var(--food)">
+      <span>Avg Rate 9.32%</span> FOOD
+    </div>
+  </div>
+  <div class="cs-body">
+    <!-- Left: 2 charts stacked -->
+    <div class="col" style="flex:6">
+      <div class="card" style="flex:1">
+        <div class="card-t">Content Theme Distribution</div>
+        <canvas id="c-food-th" height="160"></canvas>
+      </div>
+      <div class="card" style="flex:1">
+        <div class="card-t">Engagement Rate Distribution <span>138 โพสต์</span></div>
+        <canvas id="c-food-d" height="120"></canvas>
+      </div>
+    </div>
+    <!-- Right: platform + posts -->
+    <div class="col" style="flex:5">
+      <div class="card">
+        <div class="card-t">Platform Split</div>
+        <canvas id="c-food-p" height="110"></canvas>
+      </div>
+      <div class="card" style="flex:1">
+        <div class="card-t">Top Posts</div>
+        <div class="plist">
+          <div class="prow"><span class="pr">01</span><div><div class="pname">grabth</div><div class="pdesc">MEGA TOWN × Grab — Brand Collab Event</div><span class="pplat">TikTok</span></div><div><div class="peng" style="color:var(--food)">1.37M</div><div class="prate">0.03%</div></div></div>
+          <div class="prow"><span class="pr">02</span><div><div class="pname">bb_memory</div><div class="pdesc">Viral Mukbang กระแส</div><span class="pplat">Facebook</span></div><div><div class="peng" style="color:var(--food)">414.1K</div><div class="prate">7.49%</div></div></div>
+          <div class="prow"><span class="pr">03</span><div><div class="pname">bowkanyaratp</div><div class="pdesc">Food Vlog ญี่ปุ่น Ginza</div><span class="pplat">TikTok</span></div><div><div class="peng" style="color:var(--food)">179.0K</div><div class="prate">55.84%</div></div></div>
+          <div class="prow"><span class="pr">04</span><div><div class="pname">bb_memory</div><div class="pdesc">Birthday Food Vlog</div><span class="pplat">Facebook</span></div><div><div class="peng" style="color:var(--food)">113.2K</div><div class="prate">19.56%</div></div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+</div>
+
+<!-- ══ 06 FOOD MARCOMM ══ -->
+<div class="sl" id="s6">
+<div class="cs">
+  <div class="cs-head">
+    <div class="cs-title">🍜 อาหาร — MarComm Strategy</div>
+    <div class="cs-badge" style="color:var(--food);border-color:var(--food)">Food · MarComm</div>
+  </div>
+  <div class="cs-body" style="--ac:var(--food)">
+    <div class="col" style="flex:6">
+      <div class="slbl">Target Audience</div>
+      <div class="card">
+        <table class="atable">
+          <thead><tr><th>Segment</th><th>ลักษณะและพฤติกรรม</th></tr></thead>
+          <tbody>
+            <tr><td>Gen Z &amp; Millennials<br><span class="abadge" style="background:rgba(220,78,26,.1);color:var(--food)">18–35 ปี</span></td><td>ใช้ TikTok ค้นหาร้านอาหาร ชอบ Authentic Content — "Discover on TikTok, Review on Google"</td></tr>
+            <tr><td>Food Enthusiasts<br><span class="abadge" style="background:rgba(220,78,26,.1);color:var(--food)">Home Cooks</span></td><td>Loyal ต่อ Creator มีแนวโน้มซื้อ Ingredient ตาม Creator ที่ไว้วางใจ Share Rate สูง</td></tr>
+            <tr><td>Urban Professionals<br><span class="abadge" style="background:rgba(220,78,26,.1);color:var(--food)">กำลังซื้อสูง</span></td><td>ชอบค้นหาร้านใหม่และ Food Delivery เน้น Experience ตัดสินใจเร็ว ไม่อ่อนไหวต่อราคา</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="slbl">Messaging Pillars</div>
+      <div class="pillars">
+        <div class="pil" style="--ac:var(--food)"><div class="pil-n">Entertainment First</div><div class="pil-t">สนุกก่อนขาย</div><div class="pil-d">สร้างความบันเทิงก่อน ใช้ Storytelling ผ่านประสบการณ์กินจริง</div></div>
+        <div class="pil" style="--ac:var(--food)"><div class="pil-n">Authenticity</div><div class="pil-t">Honest Review</div><div class="pil-d">ผู้บริโภคเชื่อ Creator ที่พูดจริง มากกว่าโฆษณา Polished</div></div>
+        <div class="pil" style="--ac:var(--food)"><div class="pil-n">Community &amp; FOMO</div><div class="pil-t">แบ่งปัน</div><div class="pil-d">สร้าง FOMO ผ่านการกินกับเพื่อน/ครอบครัว/งาน Event</div></div>
+      </div>
+    </div>
+    <div class="col" style="flex:5">
+      <div class="slbl">Channel Strategy</div>
+      <div class="chlist">
+        <div class="chrow"><div><div class="chnm">TikTok</div><div class="chpr">PRIMARY</div></div><div class="chtx">Short Mukbang &amp; Food Tour ใช้ Trend Sound + Hashtag Challenge</div><div><span class="chkl">KPI</span><div class="chkv">Views · Share Rate</div></div></div>
+        <div class="chrow"><div><div class="chnm">Facebook</div><div class="chpr">SECONDARY</div></div><div class="chtx">Long-form Review + Live สร้าง Community ระยะยาว</div><div><span class="chkl">KPI</span><div class="chkv">Shares · Comments</div></div></div>
+        <div class="chrow"><div><div class="chnm">Instagram</div><div class="chpr">SUPPORT</div></div><div class="chtx">Aesthetic Food Photo + Reels Brand Awareness</div><div><span class="chkl">KPI</span><div class="chkv">Saves · Profile Visits</div></div></div>
+      </div>
+      <div class="slbl">Brand Opportunities</div>
+      <div class="brlist">
+        <div class="brrow"><div class="bric">🛵</div><div><div class="brnm">Food Delivery (Grab, Foodpanda, LINE MAN)</div><div class="brtx">Collab Event ยืนยันแล้ว — 1.37M จากโพสต์เดียว</div></div></div>
+        <div class="brrow"><div class="bric">🍱</div><div><div class="brnm">Restaurant &amp; Café Chains</div><div class="brtx">"Creator Brings Friends" Format สร้าง Awareness</div></div></div>
+        <div class="brrow"><div class="bric">🧂</div><div><div class="brnm">F&amp;B Product Brands (เครื่องปรุง, Snack)</div><div class="brtx">Natural Integration ใน Cooking Content</div></div></div>
+      </div>
+    </div>
+  </div>
+</div>
+</div>
+
+<!-- ══ 07 FOOD CAMPAIGN ══ -->
+<div class="sl" id="s7">
+<div class="cs">
+  <div class="cs-head">
+    <div class="cs-title">🍜 อาหาร — Campaign &amp; KPI</div>
+    <div class="cs-badge" style="color:var(--food);border-color:var(--food)">Food · Campaign</div>
+  </div>
+  <div class="cs-body" style="--ac:var(--food)">
+    <div class="col" style="flex:6">
+      <div class="slbl">Campaign Concepts</div>
+      <div class="calist">
+        <div class="carow"><div class="canm">"กินกับ Creator" Series</div><div class="catx">จับคู่แบรนด์กับ bb_memory / bowkanyaratp ให้พาไปกินจริง Authentic ใช้ #กินกับ[Creator] สร้าง Cross-community Reach</div></div>
+        <div class="carow"><div class="canm">"Food Discovery Challenge"</div><div class="catx">TikTok Challenge ให้ User แชร์ประสบการณ์ค้นพบร้านใหม่ ใช้ Branded Hashtag เพื่อ UGC ลด Cost per Acquisition</div></div>
+        <div class="carow"><div class="canm">"Midnight Snack" Real-time Campaign</div><div class="catx">กระตุ้น Engagement ช่วง 21.00–00.00 น. Peak Time ผ่าน Flash Deal + Influencer Live</div></div>
+        <div class="carow"><div class="canm">"Farm to Table" Awareness</div><div class="catx">สำหรับ Organic/Premium Grocery สร้าง Content Journey วัตถุดิบถึงจาน เน้น Transparency</div></div>
+      </div>
+    </div>
+    <div class="col" style="flex:4">
+      <div class="slbl">KPI Framework</div>
+      <div class="card">
+        <table class="ktable">
+          <thead><tr><th>KPI</th><th>Target</th><th>หมายเหตุ</th></tr></thead>
+          <tbody>
+            <tr><td>Engagement Rate</td><td class="kta" style="color:var(--food)">&gt;5%/โพสต์</td><td class="ktb">Benchmark 9.32%</td></tr>
+            <tr><td>Share Rate</td><td class="kta" style="color:var(--food)">&gt;2% of Eng</td><td class="ktb">Virality Signal</td></tr>
+            <tr><td>Comment Sentiment</td><td class="kta" style="color:var(--food)">Pos &gt;80%</td><td class="ktb">Social Listening</td></tr>
+            <tr><td>CPE (Creator ROI)</td><td class="kta" style="color:var(--food)">&lt;2 บาท</td><td class="ktb">vs Paid Media</td></tr>
+            <tr><td>Brand Mention</td><td class="kta" style="color:var(--food)">+20% MoM</td><td class="ktb">Organic หลัง Campaign</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="slbl">Top Hashtags</div>
+      <div class="tags">
+        <span class="tag tag-lg">#bbmemory <span class="tc">22</span></span>
+        <span class="tag">#bowkanyarat <span class="tc">10</span></span>
+        <span class="tag">#mukbang <span class="tc">9</span></span>
+        <span class="tag">#tiktokwifiu <span class="tc">6</span></span>
+        <span class="tag">#bangkokfoodie <span class="tc">3</span></span>
+      </div>
+    </div>
+  </div>
+</div>
+</div>
+
+<!-- ══ 08 BREAK SCITECH ══ -->
+<div class="sl" id="s8">
+<div class="sec-break" style="--ac:var(--sci)">
+  <div class="sb-num">02</div>
+  <div class="sb-eye">Category Report</div>
+  <div class="sb-title">🔬 วิทย์ &amp; <em>เทคโนโลยี</em></div>
+  <div class="sb-sub">150 โพสต์ · Facebook 62.7% · TikTok 37.3%<br>Avg Rate <b style="color:var(--sci)">8.15%</b> · Total <b>1.48M</b></div>
+</div>
+</div>
+
+<!-- ══ 09 SCITECH CHARTS ══ -->
+<div class="sl" id="s9">
+<div class="cs">
+  <div class="cs-head">
+    <div class="cs-title">🔬 วิทย์ &amp; เทค — Engagement Analysis</div>
+    <div class="cs-badge" style="color:var(--sci);border-color:var(--sci)"><span>Avg Rate 8.15%</span> SCI&amp;TECH</div>
+  </div>
+  <div class="cs-body">
+    <div class="col" style="flex:6">
+      <div class="card" style="flex:1"><div class="card-t">Content Theme Distribution</div><canvas id="c-sci-th" height="160"></canvas></div>
+      <div class="card" style="flex:1"><div class="card-t">Engagement Rate Distribution</div><canvas id="c-sci-d" height="120"></canvas></div>
+    </div>
+    <div class="col" style="flex:5">
+      <div class="card"><div class="card-t">Platform Split</div><canvas id="c-sci-p" height="110"></canvas></div>
+      <div class="card" style="flex:1">
+        <div class="card-t">Top Posts</div>
+        <div class="plist">
+          <div class="prow"><span class="pr">01</span><div><div class="pname">TNN Tech</div><div class="pdesc">Military Tech — B-52 &amp; S-300</div><span class="pplat">Facebook</span></div><div><div class="peng" style="color:var(--sci)">74.3K</div><div class="prate">2.52%</div></div></div>
+          <div class="prow"><span class="pr">02</span><div><div class="pname">nothingjustme</div><div class="pdesc">Blood Type Diet &amp; Hydration</div><span class="pplat">TikTok</span></div><div><div class="peng" style="color:var(--sci)">72.8K</div><div class="prate">11.32%</div></div></div>
+          <div class="prow"><span class="pr">03</span><div><div class="pname">เบื้องหลังสมาร์ทโฮม</div><div class="pdesc">Smart Home Construction</div><span class="pplat">Facebook</span></div><div><div class="peng" style="color:var(--sci)">60.3K</div><div class="prate">0%</div></div></div>
+          <div class="prow"><span class="pr">04</span><div><div class="pname">Techsauce</div><div class="pdesc">Claude by Anthropic — AI Thailand</div><span class="pplat">Facebook</span></div><div><div class="peng" style="color:var(--sci)">4.2K</div><div class="prate">0.6%</div></div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+</div>
+
+<!-- ══ 10 SCITECH MARCOMM ══ -->
+<div class="sl" id="s10">
+<div class="cs">
+  <div class="cs-head">
+    <div class="cs-title">🔬 วิทย์ &amp; เทค — MarComm &amp; Campaign</div>
+    <div class="cs-badge" style="color:var(--sci);border-color:var(--sci)">Sci&amp;Tech · MarComm</div>
+  </div>
+  <div class="cs-body" style="--ac:var(--sci)">
+    <div class="col" style="flex:6">
+      <div class="slbl">Target Audience</div>
+      <div class="card">
+        <table class="atable">
+          <thead><tr><th>Segment</th><th>ลักษณะ</th></tr></thead>
+          <tbody>
+            <tr><td>Tech Professionals<br><span class="abadge" style="background:rgba(29,78,216,.1);color:var(--sci)">25–40 ปี</span></td><td>ติดตาม Tech News เป็นประจำ มีกำลังซื้อสูง ตัดสินใจโดยอิงข้อมูล</td></tr>
+            <tr><td>Health-conscious<br><span class="abadge" style="background:rgba(29,78,216,.1);color:var(--sci)">Wellness</span></td><td>ใช้ TikTok ค้นหาเคล็ดลับสุขภาพ มีแนวโน้มซื้อ Health Product สูง</td></tr>
+            <tr><td>Lifelong Learners<br><span class="abadge" style="background:rgba(29,78,216,.1);color:var(--sci)">Popular Sci</span></td><td>ต้องการความรู้เข้าใจง่ายแต่มี Credibility ไม่ชอบ Oversimplification</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="slbl">Messaging Pillars</div>
+      <div class="pillars">
+        <div class="pil" style="--ac:var(--sci)"><div class="pil-n">Authority</div><div class="pil-t">Thought Leadership</div><div class="pil-d">อ้างอิงแหล่งข้อมูลที่น่าเชื่อ หลีกเลี่ยง Featurewashing</div></div>
+        <div class="pil" style="--ac:var(--sci)"><div class="pil-n">Practical Relevance</div><div class="pil-t">ชีวิตจริง</div><div class="pil-d">เชื่อมเทคโนโลยีกับชีวิตประจำวัน Mix Data + Human Story</div></div>
+        <div class="pil" style="--ac:var(--sci)"><div class="pil-n">Transparency</div><div class="pil-t">โปร่งใส</div><div class="pil-d">Tech Audience จะ Call Out Greenwashing ทันที</div></div>
+      </div>
+      <div class="slbl">Campaign Concepts</div>
+      <div class="calist">
+        <div class="carow"><div class="canm">"AI ช่วยอะไรได้บ้าง?" Awareness Series</div><div class="catx">อธิบาย Use Case AI ในชีวิตคนไทย ร่วมกับ Tech Company ที่ต้องการ Demystify</div></div>
+        <div class="carow"><div class="canm">"Science Myth vs Fact" Challenge</div><div class="catx">TikTok Challenge ทาย Fact หรือ Myth แล้ว Expert เฉลย เพิ่ม Share Rate</div></div>
+      </div>
+    </div>
+    <div class="col" style="flex:4">
+      <div class="slbl">Channel Strategy</div>
+      <div class="chlist">
+        <div class="chrow"><div><div class="chnm">Facebook</div><div class="chpr">PRIMARY</div></div><div class="chtx">Long-form Article + Tech Explainer Video 3–5 นาที</div><div><span class="chkl">KPI</span><div class="chkv">Shares · Link Clicks</div></div></div>
+        <div class="chrow"><div><div class="chnm">TikTok</div><div class="chpr">GROWING</div></div><div class="chtx">"Science in 60 Seconds" อธิบายเรื่องซับซ้อนในเวลาสั้น</div><div><span class="chkl">KPI</span><div class="chkv">Watch Time · Rate</div></div></div>
+      </div>
+      <div class="slbl">KPI Framework</div>
+      <div class="card">
+        <table class="ktable">
+          <thead><tr><th>KPI</th><th>Target</th><th>หมายเหตุ</th></tr></thead>
+          <tbody>
+            <tr><td>Engagement Rate</td><td class="kta" style="color:var(--sci)">&gt;5%/โพสต์</td><td class="ktb">Median ต่ำ 2.10%</td></tr>
+            <tr><td>Share Rate</td><td class="kta" style="color:var(--sci)">&gt;2% of Eng</td><td class="ktb">Thought Leadership</td></tr>
+            <tr><td>Link CTR</td><td class="kta" style="color:var(--sci)">&gt;3%</td><td class="ktb">B2B Lead Gen</td></tr>
+            <tr><td>Follower Quality</td><td class="kta" style="color:var(--sci)">Prof. &gt;40%</td><td class="ktb">Audience Insight</td></tr>
+            <tr><td>Brand Search Vol.</td><td class="kta" style="color:var(--sci)">+15% MoM</td><td class="ktb">Google Trends</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+</div>
+
+<!-- ══ 11 BREAK TRAVEL ══ -->
+<div class="sl" id="s11">
+<div class="sec-break" style="--ac:var(--trv)">
+  <div class="sb-num">03</div>
+  <div class="sb-eye">Category Report</div>
+  <div class="sb-title">✈️ <em>ท่องเที่ยว</em></div>
+  <div class="sb-sub">150 โพสต์ · TikTok 83.3% · Facebook 16.7%<br>Avg Rate <b style="color:var(--trv)">8.79%</b> · Total <b>3.70M</b></div>
+</div>
+</div>
+
+<!-- ══ 12 TRAVEL CHARTS ══ -->
+<div class="sl" id="s12">
+<div class="cs">
+  <div class="cs-head">
+    <div class="cs-title">✈️ ท่องเที่ยว — Engagement Analysis</div>
+    <div class="cs-badge" style="color:var(--trv);border-color:var(--trv)"><span>Avg Rate 8.79%</span> TRAVEL</div>
+  </div>
+  <div class="cs-body">
+    <div class="col" style="flex:6">
+      <div class="card" style="flex:1"><div class="card-t">Content Theme Distribution</div><canvas id="c-trv-th" height="160"></canvas></div>
+      <div class="card" style="flex:1"><div class="card-t">Engagement Rate Distribution</div><canvas id="c-trv-d" height="120"></canvas></div>
+    </div>
+    <div class="col" style="flex:5">
+      <div class="card"><div class="card-t">Platform Split</div><canvas id="c-trv-p" height="110"></canvas></div>
+      <div class="card" style="flex:1">
+        <div class="card-t">Top Posts</div>
+        <div class="plist">
+          <div class="prow"><span class="pr">01</span><div><div class="pname">pigkaploy_off</div><div class="pdesc">Lifestyle Travel Thailand</div><span class="pplat">TikTok</span></div><div><div class="peng" style="color:var(--trv)">206.3K</div><div class="prate">5.81%</div></div></div>
+          <div class="prow"><span class="pr">02</span><div><div class="pname">bifern_bivoyage</div><div class="pdesc">Adventure Travel Vlog</div><span class="pplat">TikTok</span></div><div><div class="peng" style="color:var(--trv)">179.0K</div><div class="prate">55.84%</div></div></div>
+          <div class="prow"><span class="pr">03</span><div><div class="pname">pigkaploy_off</div><div class="pdesc">Travel Tips &amp; Guide ไทย</div><span class="pplat">TikTok</span></div><div><div class="peng" style="color:var(--trv)">94.9K</div><div class="prate">29.89%</div></div></div>
+          <div class="prow"><span class="pr">04</span><div><div class="pname">ฮลุน โชโล่</div><div class="pdesc">รถไฟนอน Sunrise Izumo</div><span class="pplat">Facebook</span></div><div><div class="peng" style="color:var(--trv)">94.3K</div><div class="prate">13.39%</div></div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+</div>
+
+<!-- ══ 13 TRAVEL MARCOMM ══ -->
+<div class="sl" id="s13">
+<div class="cs">
+  <div class="cs-head">
+    <div class="cs-title">✈️ ท่องเที่ยว — MarComm &amp; Campaign</div>
+    <div class="cs-badge" style="color:var(--trv);border-color:var(--trv)">Travel · MarComm</div>
+  </div>
+  <div class="cs-body" style="--ac:var(--trv)">
+    <div class="col" style="flex:6">
+      <div class="slbl">Target Audience</div>
+      <div class="card">
+        <table class="atable">
+          <thead><tr><th>Segment</th><th>ลักษณะ</th></tr></thead>
+          <tbody>
+            <tr><td>Young Explorers<br><span class="abadge" style="background:rgba(21,128,61,.1);color:var(--trv)">22–35 ปี</span></td><td>Wanderlust สูง ใช้ TikTok ค้นหา Inspiration มีแนวโน้มจองทริปจาก Social โดยตรง</td></tr>
+            <tr><td>Family Traveler<br><span class="abadge" style="background:rgba(21,128,61,.1);color:var(--trv)">กำลังซื้อสูง</span></td><td>ชอบ Destination ปลอดภัย ใช้ Facebook เป็นหลัก ใช้จ่ายต่อทริปสูง</td></tr>
+            <tr><td>Adventure Seekers<br><span class="abadge" style="background:rgba(21,128,61,.1);color:var(--trv)">Niche Passionate</span></td><td>Passion สูง Word-of-Mouth แข็งแกร่ง เป็น Influencer ในกลุ่มเพื่อน</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="slbl">Messaging Pillars</div>
+      <div class="pillars">
+        <div class="pil" style="--ac:var(--trv)"><div class="pil-n">Aspiration</div><div class="pil-t">อยากไปด้วย</div><div class="pil-d">สร้าง "อยากไป" ก่อน "จะไปอย่างไร"</div></div>
+        <div class="pil" style="--ac:var(--trv)"><div class="pil-n">Authenticity</div><div class="pil-t">ประสบการณ์จริง</div><div class="pil-d">รวมข้อผิดพลาดที่พบ มากกว่า Perfect Content</div></div>
+        <div class="pil" style="--ac:var(--trv)"><div class="pil-n">Practical Value</div><div class="pil-t">How-to จริง</div><div class="pil-d">JR Pass, โปรแกรม, งบจริง — Save Rate = Intent</div></div>
+      </div>
+      <div class="slbl">Campaign Concepts</div>
+      <div class="calist">
+        <div class="carow"><div class="canm">"เที่ยวไทยไปด้วยกัน" National Campaign</div><div class="catx">ร่วมกับ TAT + Creator 10–15 คน แต่ละคน Cover จังหวัดต่างกัน Hashtag กลาง UGC</div></div>
+        <div class="carow"><div class="canm">"Japan in 7 Days" Series</div><div class="catx">Weekly Guide ตั้งแต่ Booking ถึง Itinerary ร่วมกับ Airline &amp; JR Pass Provider</div></div>
+      </div>
+    </div>
+    <div class="col" style="flex:4">
+      <div class="slbl">Channel Strategy</div>
+      <div class="chlist">
+        <div class="chrow"><div><div class="chnm">TikTok</div><div class="chpr">PRIMARY 83.3%</div></div><div class="chtx">Short Vlog 60–180 วิ ผสม Visual + Story + Tip วัดผ่าน Save Rate</div><div><span class="chkl">KPI</span><div class="chkv">Saves · แท็กเพื่อน</div></div></div>
+        <div class="chrow"><div><div class="chnm">Facebook</div><div class="chpr">SECONDARY</div></div><div class="chtx">Long-form Review + Budget Breakdown สำหรับ Trip Planning</div><div><span class="chkl">KPI</span><div class="chkv">Shares · Comments</div></div></div>
+      </div>
+      <div class="slbl">KPI Framework</div>
+      <div class="card">
+        <table class="ktable">
+          <thead><tr><th>KPI</th><th>Target</th><th>หมายเหตุ</th></tr></thead>
+          <tbody>
+            <tr><td>Engagement Rate</td><td class="kta" style="color:var(--trv)">&gt;8%/โพสต์</td><td class="ktb">Benchmark 8.79%</td></tr>
+            <tr><td>Save Rate</td><td class="kta" style="color:var(--trv)">&gt;5% of Reach</td><td class="ktb">Intent Signal สำคัญสุด</td></tr>
+            <tr><td>แท็กเพื่อน</td><td class="kta" style="color:var(--trv)">&gt;15% Comments</td><td class="ktb">Viral Amplification ฟรี</td></tr>
+            <tr><td>Profile Visit</td><td class="kta" style="color:var(--trv)">&gt;10% Views</td><td class="ktb">Audience Acquisition</td></tr>
+            <tr><td>Booking CVR</td><td class="kta" style="color:var(--trv)">&gt;0.5%</td><td class="ktb">จาก Affiliate Link</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+</div>
+
+<!-- ══ 14 BREAK HOROSCOPE ══ -->
+<div class="sl" id="s14">
+<div class="sec-break" style="--ac:var(--hor)">
+  <div class="sb-num">04</div>
+  <div class="sb-eye">Category Report</div>
+  <div class="sb-title">🔮 ดวง &amp; <em>โหราศาสตร์</em></div>
+  <div class="sb-sub">150 โพสต์ · TikTok 55.3% · Facebook 44.7%<br>Avg Rate <b style="color:var(--hor)">10.54%</b> — <b style="color:var(--hor)">สูงสุดทุกหมวด</b></div>
+</div>
+</div>
+
+<!-- ══ 15 HOROSCOPE CHARTS ══ -->
+<div class="sl" id="s15">
+<div class="cs">
+  <div class="cs-head">
+    <div class="cs-title">🔮 ดวง — Engagement Analysis</div>
+    <div class="cs-badge" style="color:var(--hor);border-color:var(--hor)"><span>⭐ Rate สูงสุด 10.54%</span> HOROSCOPE</div>
+  </div>
+  <div class="cs-body">
+    <div class="col" style="flex:6">
+      <div class="card" style="flex:1"><div class="card-t">Content Theme Distribution</div><canvas id="c-hor-th" height="160"></canvas></div>
+      <div class="card" style="flex:1"><div class="card-t">Engagement Rate Distribution</div><canvas id="c-hor-d" height="120"></canvas></div>
+    </div>
+    <div class="col" style="flex:5">
+      <div class="card"><div class="card-t">Platform Split</div><canvas id="c-hor-p" height="110"></canvas></div>
+      <div class="card" style="flex:1">
+        <div class="card-t">Top Posts</div>
+        <div class="plist">
+          <div class="prow"><span class="pr">01</span><div><div class="pname">รวมเด็ด คลิปดัง</div><div class="pdesc">Viral Reaction + โหราศาสตร์</div><span class="pplat">Facebook</span></div><div><div class="peng" style="color:var(--hor)">48.3K</div><div class="prate">0.36%</div></div></div>
+          <div class="prow"><span class="pr">02</span><div><div class="pname">Polyplus Entertainment</div><div class="pdesc">ดูดวงการเดินทางและสุขภาพ</div><span class="pplat">Facebook</span></div><div><div class="peng" style="color:var(--hor)">44.6K</div><div class="prate">3%</div></div></div>
+          <div class="prow"><span class="pr">03</span><div><div class="pname">Polyplus Entertainment</div><div class="pdesc">ดวงศาสตร์ 4 ราศี — Rate 60%</div><span class="pplat">Facebook</span></div><div><div class="peng" style="color:var(--hor)">18.5K</div><div class="prate">60.2%</div></div></div>
+          <div class="prow"><span class="pr">04</span><div><div class="pname">หมอช้าง ทศพร</div><div class="pdesc">ดูดวงราศีประจำสัปดาห์</div><span class="pplat">Facebook</span></div><div><div class="peng" style="color:var(--hor)">3.9K</div><div class="prate">4.82%</div></div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+</div>
+
+<!-- ══ 16 HOROSCOPE MARCOMM ══ -->
+<div class="sl" id="s16">
+<div class="cs">
+  <div class="cs-head">
+    <div class="cs-title">🔮 ดวง — MarComm &amp; Campaign</div>
+    <div class="cs-badge" style="color:var(--hor);border-color:var(--hor)">Horoscope · MarComm</div>
+  </div>
+  <div class="cs-body" style="--ac:var(--hor)">
+    <div class="col" style="flex:6">
+      <div class="slbl">Target Audience</div>
+      <div class="card">
+        <table class="atable">
+          <thead><tr><th>Segment</th><th>ลักษณะ</th></tr></thead>
+          <tbody>
+            <tr><td>สตรีวัยทำงาน<br><span class="abadge" style="background:rgba(109,40,217,.1);color:var(--hor)">25–45 ปี</span></td><td>ดูดวงเป็นประจำ ใช้ Facebook แชร์คอนเทนต์ให้เพื่อนบ่อย Share Rate สูงตามธรรมชาติ</td></tr>
+            <tr><td>Gen Z Spiritual<br><span class="abadge" style="background:rgba(109,40,217,.1);color:var(--hor)">Manifesting</span></td><td>ใช้ TikTok สนใจ Tarot + Self-awareness มองดวงเป็นเครื่องมือ Reflection</td></tr>
+            <tr><td>ผู้หาความหวัง<br><span class="abadge" style="background:rgba(109,40,217,.1);color:var(--hor)">Coping</span></td><td>ใช้ดวงเป็น Coping Mechanism Engage สูงในหัวข้อความรักและการเงิน</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="slbl">Messaging Pillars</div>
+      <div class="pillars">
+        <div class="pil" style="--ac:var(--hor)"><div class="pil-n">Hope &amp; Empower</div><div class="pil-t">พลังบวก</div><div class="pil-d">สร้างความหวัง ไม่ใช่แค่ทำนาย Content ที่ Empower มี Share Rate สูง</div></div>
+        <div class="pil" style="--ac:var(--hor)"><div class="pil-n">Social Proof</div><div class="pil-t">Credibility</div><div class="pil-d">อ้างผลลัพธ์จริงจากผู้ติดตาม Testimonial-based Content</div></div>
+        <div class="pil" style="--ac:var(--hor)"><div class="pil-n">Personalization</div><div class="pil-t">ถูกทำเพื่อฉัน</div><div class="pil-d">แบ่งตามราศี/ปีเกิดชัดเจน Polyplus ยืนยัน Rate 60%+</div></div>
+      </div>
+      <div class="slbl">Campaign Concepts</div>
+      <div class="calist">
+        <div class="carow"><div class="canm">"ดวงดี ชีวิตดี" Annual Campaign</div><div class="catx">Horoscope Report 2569 รูปแบบ Video + Infographic 12 ราศี ร่วมกับ Sponsor</div></div>
+        <div class="carow"><div class="canm">"Pick a Card" Interactive Series</div><div class="catx">TikTok/Facebook ให้ Comment เลือกไพ่ Creator เฉลย สร้าง Comment Volume + Algorithm Boost</div></div>
+      </div>
+    </div>
+    <div class="col" style="flex:4">
+      <div class="slbl">Channel Strategy</div>
+      <div class="chlist">
+        <div class="chrow"><div><div class="chnm">Facebook</div><div class="chpr">PRIMARY</div></div><div class="chtx">โพสต์ดวงรายวัน/สัปดาห์ + Live ดูดวง Real-time</div><div><span class="chkl">KPI</span><div class="chkv">Shares · Live Viewers</div></div></div>
+        <div class="chrow"><div><div class="chnm">TikTok</div><div class="chpr">GROWING</div></div><div class="chtx">"Pick-a-Card" ผู้ชม Comment เลือกได้ Trending Sound</div><div><span class="chkl">KPI</span><div class="chkv">Comments · Rate</div></div></div>
+        <div class="chrow"><div><div class="chnm">LINE OA</div><div class="chpr">CONVERSION</div></div><div class="chtx">Daily Notification สร้าง Habit → Owned Audience</div><div><span class="chkl">KPI</span><div class="chkv">Open Rate · Subs</div></div></div>
+      </div>
+      <div class="slbl">KPI Framework</div>
+      <div class="card">
+        <table class="ktable">
+          <thead><tr><th>KPI</th><th>Target</th><th>หมายเหตุ</th></tr></thead>
+          <tbody>
+            <tr><td>Engagement Rate</td><td class="kta" style="color:var(--hor)">&gt;10%/โพสต์</td><td class="ktb">Benchmark 10.54%</td></tr>
+            <tr><td>Share Rate</td><td class="kta" style="color:var(--hor)">&gt;3% of Eng</td><td class="ktb">ส่งต่อราศีเดียวกัน</td></tr>
+            <tr><td>Return Visitor</td><td class="kta" style="color:var(--hor)">&gt;60%/สัปดาห์</td><td class="ktb">Recurring Audience</td></tr>
+            <tr><td>Comment Volume</td><td class="kta" style="color:var(--hor)">&gt;100/โพสต์</td><td class="ktb">Algorithm Boost</td></tr>
+            <tr><td>LINE OA Growth</td><td class="kta" style="color:var(--hor)">+500/เดือน</td><td class="ktb">Owned Media</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+</div>
+
+<!-- ══ 17 SUMMARY ══ -->
+<div class="sl" id="s17">
+<div class="sum-wrap">
+  <div class="sum-h">สรุปเชิงกลยุทธ์</div>
+  <div class="sum-s">ลงทุนใน Creator-led Content · TikTok Primary สำหรับ 3 ใน 4 หมวด<br>วัดผลด้วย Save Rate &amp; Share Rate — ไม่ใช่แค่ Like</div>
+  <div class="sum-nums">
+    <div><div class="snum-v" style="color:#fca97a">9.08M</div><div class="snum-l">FOOD · TOTAL ENG</div></div>
+    <div><div class="snum-v" style="color:#93c5fd">8.15%</div><div class="snum-l">SCI&amp;TECH · AVG RATE</div></div>
+    <div><div class="snum-v" style="color:#86efac">8.79%</div><div class="snum-l">TRAVEL · AVG RATE</div></div>
+    <div><div class="snum-v" style="color:#c4b5fd">10.54%</div><div class="snum-l">HOROSCOPE ⭐</div></div>
+  </div>
+  <div class="sum-cards">
+    <div class="sum-card"><b>Creator-led Over Brand</b><p>ลงทุนกับ Creator ระยะยาวมากกว่าจ้าง Celebrity ครั้งเดียว</p></div>
+    <div class="sum-card"><b>TikTok เป็น Primary</b><p>ยกเว้น Sci&amp;Tech — เลือก Platform ตาม Audience ไม่ใช่ตาม Trend</p></div>
+    <div class="sum-card"><b>Save Rate คือ KPI Travel</b><p>ผู้ชม "บันทึก" ก่อนวางแผนเที่ยว — Like ไม่บอก Intent จริง</p></div>
+    <div class="sum-card"><b>Horoscope Niche สูงสุด</b><p>Rate 10.54% Community ผูกพัน Monetize ต่อเนื่องได้ตลอดปี</p></div>
+  </div>
+  <div style="margin-top:28px;font-size:10px;color:rgba(255,255,255,.2);font-family:'IBM Plex Mono',monospace;letter-spacing:2px">MANDALA ANALYTICS · 6–13 มีนาคม 2569</div>
+</div>
+</div>
+
+</div><!-- #stage -->
+
+<div id="nav">
+  <span style="font-family:'IBM Plex Mono',monospace;font-size:10px;color:rgba(255,255,255,.3)">← →</span>
+  <button onclick="prev()">‹</button>
+  <span id="ctr">1 / 17</span>
+  <button onclick="next()">›</button>
+  <button onclick="goTo(1)" title="หน้าแรก">⌂</button>
+  <button onclick="toggleFS()" title="Fullscreen">⛶</button>
+</div>
+
+<script>
+/* ── Chart.js defaults ── */
+Chart.defaults.font.family = "'Sarabun', sans-serif";
+Chart.defaults.font.size   = 12;
+Chart.defaults.color       = '#71717a';
+Chart.defaults.plugins.legend.display = false;
+Chart.defaults.plugins.tooltip.backgroundColor = '#18181b';
+Chart.defaults.plugins.tooltip.titleColor = '#f5f4f0';
+Chart.defaults.plugins.tooltip.bodyColor  = '#a1a1aa';
+Chart.defaults.plugins.tooltip.padding    = 9;
+Chart.defaults.plugins.tooltip.cornerRadius = 6;
+
+const C = { food:'#dc4e1a', sci:'#1d4ed8', trv:'#15803d', hor:'#6d28d9', border:'#e4e4e7' };
+const legB = { display:true, position:'bottom', labels:{ usePointStyle:true, pointStyle:'circle', padding:12, font:{size:11} }};
+const legR = { display:true, position:'right',  labels:{ usePointStyle:true, pointStyle:'circle', padding:10, font:{size:11}, boxWidth:8 }};
+
+/* ── Chart helpers ── */
+function hbar(id, labels, data, colors){
+  new Chart(id, {
+    type:'bar',
+    data:{ labels, datasets:[{ data, backgroundColor:colors, borderRadius:5, barThickness:24 }]},
+    options:{ indexAxis:'y', responsive:false, plugins:{ tooltip:{ callbacks:{ label:c=>`  ${c.raw}%` }}},
+      scales:{ x:{ grid:{color:C.border}, border:{display:false}, ticks:{callback:v=>v+'%'} }, y:{ grid:{display:false}, border:{display:false} }}
+    }
+  });
+}
+
+function dnut(id, labels, data, colors){
+  new Chart(id, {
+    type:'doughnut',
+    data:{ labels, datasets:[{ data, backgroundColor:colors, borderColor:'#fff', borderWidth:2, hoverOffset:4 }]},
+    options:{ responsive:false, cutout:'58%',
+      plugins:{ legend:legR, tooltip:{ callbacks:{ label:c=>`  ${c.label}: ${c.raw}%` }}}
+    }
+  });
+}
+
+function platDnut(id, labels, data, c1){
+  new Chart(id, {
+    type:'doughnut',
+    data:{ labels, datasets:[{ data, backgroundColor:[c1, c1+'30'], borderColor:'#fff', borderWidth:2, hoverOffset:4 }]},
+    options:{ responsive:false, cutout:'62%',
+      plugins:{ legend:legB, tooltip:{ callbacks:{ label:c=>`  ${c.label}: ${c.raw}%` }}}
+    }
+  });
+}
+
+function vbar(id, labels, data, colors){
+  new Chart(id, {
+    type:'bar',
+    data:{ labels, datasets:[{ data, backgroundColor:colors, borderRadius:5 }]},
+    options:{ responsive:false,
+      plugins:{ tooltip:{ callbacks:{ label:c=>`  ${c.raw}%` }}},
+      scales:{ x:{ grid:{display:false}, border:{display:false}, ticks:{font:{size:10}} }, y:{ grid:{color:C.border}, border:{display:false}, ticks:{callback:v=>v+'%'} }}
+    }
+  });
+}
+
+function dist(id, data, hex){
+  vbar(id, ['<1%','1–5%','5–10%','10–20%','>20%'], data,
+    ['28','50','80','b0','ff'].map(a => hex+a));
+}
+
+/* ── Lazy chart definitions ── */
+const chartDefs = {
+  s2: () => {
+    hbar('c-ov-rate', ['🔮 ดวง','🍜 อาหาร','✈️ ท่องเที่ยว','🔬 วิทย์&เทค'], [10.54,9.32,8.79,8.15], [C.hor,C.food,C.trv,C.sci]);
+    new Chart('c-ov-vol', {
+      type:'doughnut',
+      data:{ labels:['อาหาร','ท่องเที่ยว','ดวง','วิทย์&เทค'], datasets:[{ data:[9.08,3.70,2.49,1.48], backgroundColor:[C.food,C.trv,C.hor,C.sci], borderColor:'#fff', borderWidth:3, hoverOffset:4 }]},
+      options:{ responsive:false, cutout:'62%', plugins:{ legend:legB, tooltip:{ callbacks:{ label:c=>`  ${c.label}: ${c.raw}M` }}}}
+    });
+    new Chart('c-ov-plat', {
+      type:'bar',
+      data:{ labels:['อาหาร','วิทย์&เทค','ท่องเที่ยว','ดวง'],
+        datasets:[
+          { label:'TikTok',   data:[64.7,37.3,83.3,55.3], backgroundColor:'#18181b', borderRadius:3, barThickness:14 },
+          { label:'Facebook', data:[35.3,62.7,16.7,44.7], backgroundColor:'#d4d4d8', borderRadius:3, barThickness:14 }
+        ]},
+      options:{ responsive:false,
+        plugins:{ legend:legB, tooltip:{ callbacks:{ label:c=>`  ${c.dataset.label}: ${c.raw}%` }}},
+        scales:{ x:{ grid:{display:false}, border:{display:false} }, y:{ grid:{color:C.border}, border:{display:false}, ticks:{callback:v=>v+'%'}, max:100 }}
+      }
+    });
+  },
+  s3: () => {
+    new Chart('c-ov-med', {
+      type:'bar',
+      data:{ labels:['อาหาร','วิทย์&เทค','ท่องเที่ยว','ดวง'],
+        datasets:[
+          { label:'Avg Rate', data:[9.32,8.15,8.79,10.54], backgroundColor:[C.food,C.sci,C.trv,C.hor], borderRadius:4, barThickness:20 },
+          { label:'Median',   data:[3.62,2.10,2.69,2.01],  backgroundColor:[C.food+'22',C.sci+'22',C.trv+'22',C.hor+'22'], borderColor:[C.food,C.sci,C.trv,C.hor], borderWidth:1.5, borderRadius:4, barThickness:20 }
+        ]},
+      options:{ responsive:false,
+        plugins:{ legend:legB, tooltip:{ callbacks:{ label:c=>`  ${c.dataset.label}: ${c.raw}%` }}},
+        scales:{ x:{ grid:{display:false}, border:{display:false} }, y:{ grid:{color:C.border}, border:{display:false}, ticks:{callback:v=>v+'%'} }}
+      }
+    });
+  },
+  s5: () => {
+    dnut('c-food-th', ['Mukbang/Vlog','Restaurant Review','Recipe','Brand Collab','Vending'], [40,25,15,10,10], ['#dc4e1a','#e87050','#f09878','#f5bca8','#fad8c8']);
+    dist('c-food-d', [18.1,37.0,19.6,13.0,12.3], '#dc4e1a');
+    platDnut('c-food-p', ['TikTok 64.7%','Facebook 35.3%'], [64.7,35.3], C.food);
+  },
+  s9: () => {
+    dnut('c-sci-th', ['AI & Tech News','Military & Security','Health & Wellness','Environment','Space'], [35,20,20,15,10], ['#1d4ed8','#3b82f6','#60a5fa','#93c5fd','#bfdbfe']);
+    dist('c-sci-d', [37.0,27.6,11.0,11.0,13.4], '#1d4ed8');
+    platDnut('c-sci-p', ['Facebook 62.7%','TikTok 37.3%'], [62.7,37.3], C.sci);
+  },
+  s12: () => {
+    dnut('c-trv-th', ['Domestic Thailand','Japan & East Asia','Adventure','Budget/Backpacker','Lifestyle'], [35,25,15,15,10], ['#15803d','#22c55e','#4ade80','#86efac','#bbf7d0']);
+    dist('c-trv-d', [27.1,34.9,13.2,9.3,15.5], '#15803d');
+    platDnut('c-trv-p', ['TikTok 83.3%','Facebook 16.7%'], [83.3,16.7], C.trv);
+  },
+  s15: () => {
+    dnut('c-hor-th', ['Weekly/Daily','Love & Relation','Wealth/Career','Tarot/Oracle','Entertainment'], [45,25,15,10,5], ['#6d28d9','#8b5cf6','#a78bfa','#c4b5fd','#ddd6fe']);
+    dist('c-hor-d', [35.1,29.8,9.9,8.4,16.8], '#6d28d9');
+    platDnut('c-hor-p', ['TikTok 55.3%','Facebook 44.7%'], [55.3,44.7], C.hor);
+  }
+};
+
+const rendered = new Set();
+function renderCharts(id){
+  if(rendered.has(id) || !chartDefs[id]) return;
+  rendered.add(id);
+  requestAnimationFrame(() => chartDefs[id]());
+}
+
+/* ── Slide engine ── */
+const TOTAL = 17;
+let cur = 1;
+
+function goTo(n){
+  if(n < 1 || n > TOTAL) return;
+  document.getElementById('s'+cur).classList.remove('on');
+  cur = n;
+  const sl = document.getElementById('s'+cur);
+  sl.classList.add('on');
+  document.getElementById('ctr').textContent = cur + ' / ' + TOTAL;
+  document.getElementById('pbar').style.width = (cur/TOTAL*100) + '%';
+  renderCharts('s'+cur);
+}
+const next = () => goTo(cur+1);
+const prev = () => goTo(cur-1);
+
+document.addEventListener('keydown', e => {
+  if([' ','ArrowRight','ArrowDown'].includes(e.key)){ e.preventDefault(); next(); }
+  else if(['ArrowLeft','ArrowUp'].includes(e.key)){ e.preventDefault(); prev(); }
+  else if(e.key === 'f' || e.key === 'F') toggleFS();
+  else if(e.key === 'Home') goTo(1);
+  else if(e.key === 'End')  goTo(TOTAL);
+});
+
+/* touch swipe */
+let tx = 0;
+document.getElementById('stage').addEventListener('touchstart', e => { tx = e.touches[0].clientX; }, {passive:true});
+document.getElementById('stage').addEventListener('touchend', e => {
+  const d = tx - e.changedTouches[0].clientX;
+  if(Math.abs(d) > 50) d > 0 ? next() : prev();
+}, {passive:true});
+
+function toggleFS(){
+  document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen();
+}
+
+/* ── Scale stage to fit window ── */
+function scale(){
+  const s = Math.min(window.innerWidth / 1280, (window.innerHeight - 52) / 720);
+  document.getElementById('stage').style.transform = `scale(${s})`;
+}
+window.addEventListener('resize', scale);
+scale();
+
+/* ── Init ── */
+document.getElementById('pbar').style.width = (1/TOTAL*100) + '%';
+renderCharts('s2'); // pre-render slide 2 charts while on slide 1
+</script>
+</body>
+</html>
